@@ -1,0 +1,13 @@
+package ch.bzz.repository;
+
+import ch.bzz.data.Account;
+import ch.bzz.data.Project;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface AccountRepository extends JpaRepository<Account, Long> {
+    List<Account> findByProject(Project project);
+}
+
+

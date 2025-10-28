@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '3.3.4'
     id 'io.spring.dependency-management' version '1.1.6'
+    id 'org.openapi.generator' version '7.6.0'
 }
 group = 'ch.bzz'
 version = '1.0-SNAPSHOT'
@@ -15,10 +16,43 @@ repositories {
 dependencies {
     // dependencies for the application
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.security:spring-security-crypto:6.3.3'
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+    // For generated OpenAPI interfaces/models
+    implementation 'io.swagger.core.v3:swagger-annotations:2.2.22'
+    implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Lombok (Project Lombok for getters/setters, etc.)
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
 
     // dependencies for testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok:1.18.34'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
 }
+
+openApiGenerate {
+    generatorName = 'spring'
+    inputSpec = "$rootDir/src/main/resources/openapi.yaml"
+    outputDir = "$buildDir/generated/openapi"
+    apiPackage = 'ch.bzz.generated.api'
+    modelPackage = 'ch.bzz.generated.model'
+    generateApiTests = false
+    generateModelTests = false
+    configOptions = [
+        interfaceOnly: 'true',
+        useSpringBoot3: 'true'
+    ]
+}
+
+sourceSets.main.java.srcDir("$buildDir/generated/openapi/src/main/java")
+
+tasks.compileJava.dependsOn tasks.openApiGenerate
 
 test {
     useJUnitPlatform()
