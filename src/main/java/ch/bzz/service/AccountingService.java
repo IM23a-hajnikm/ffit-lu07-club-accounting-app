@@ -3,6 +3,7 @@ package ch.bzz.service;
 import ch.bzz.model.Account;
 import ch.bzz.model.AccountType;
 import ch.bzz.model.JournalEntry;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class AccountingService {
     private final Map<String, Account> accountNumberToAccount = new HashMap<>();
     private final List<JournalEntry> journalEntries = new ArrayList<>();
@@ -22,6 +24,8 @@ public class AccountingService {
     public AccountingService() {
         seedChartOfAccounts();
         seedJournalEntries();
+        log.info("AccountingService initialized with {} accounts and {} journal entries",
+                accountNumberToAccount.size(), journalEntries.size());
     }
 
     private void seedChartOfAccounts() {
